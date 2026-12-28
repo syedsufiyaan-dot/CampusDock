@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% from 'components/logo.html' import campusdock_logo %}
+{% block title %}Student Registration — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cd-auth-wrap">
+  <div class="container">
+    <div class="cd-auth-card mx-auto" style="max-width: 980px;">
+      <div class="row g-0">
+        <!-- Branded Aside -->
+        <div class="col-lg-4">
+          <div class="cd-auth-aside">
+            <div>
+              {{ campusdock_logo(size=38, show_text=True, theme='light', show_tagline=False) }}
+              <h2 class="h4 fw-bold mt-4 mb-2">Join CampusDock as a Student.</h2>
+              <p class="small mb-4" style="color: #CBD5E1;">
+                Create your account to explore verified notes, search inside PDFs, bookmark resources,
+                and access materials via QR codes.
+              </p>
+              <div class="p-3 rounded-3 small" style="background: rgba(255,255,255,0.08); color: #E2E8F0;">
+                <i class="bi bi-info-circle text-info me-1"></i>
+                Public registration creates <strong>Student</strong> accounts only. Faculty and Admin
+                accounts are provisioned by your campus administrator.
+              </div>
+            </div>
+            <div class="small mt-4 pt-3 border-top border-secondary border-opacity-25" style="color: #94A3B8;">
+              Passwords are securely hashed with Werkzeug.
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Pane -->
+        <div class="col-lg-8">
+          <div class="cd-auth-form-pane">
+            <div class="mb-4">
+              <span class="cd-section-kicker">Get Started</span>
+              <h1 class="h4 fw-bold mb-1" style="color: var(--cd-navy);">Create Student Account</h1>
+              <p class="small text-secondary mb-0">Fill in your academic details below.</p>
+            </div>
+
+            <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="full_name" class="form-label cd-form-label">Full Name</label>
+                  <input type="text" class="form-control cd-input" id="full_name" name="full_name"
+                         value="{{ form_data.full_name }}" placeholder="e.g., Aisha Sharma" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="roll_no" class="form-label cd-form-label">Roll Number <span class="text-muted fw-normal">(Optional)</span></label>
+                  <input type="text" class="form-control cd-input" id="roll_no" name="roll_no"
+                         value="{{ form_data.roll_no }}" placeholder="e.g., CSE2026-042">
+                </div>
+
+                <div class="col-12">
+                  <label for="email" class="form-label cd-form-label">College Email Address</label>
+                  <input type="email" class="form-control cd-input" id="email" name="email"
+                         value="{{ form_data.email }}" placeholder="student@campus.edu" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="department_id" class="form-label cd-form-label">Department</label>
+                  <select class="form-select cd-select" id="department_id" name="department_id" required>
+                    <option value="">Select department...</option>
+                    {% for dept in departments %}
+                      <option value="{{ dept.id }}" {{ 'selected' if form_data.department_id == (dept.id|string) else '' }}>
+                        {{ dept.code }} — {{ dept.name }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="semester_id" class="form-label cd-form-label">Semester</label>
+                  <select class="form-select cd-select" id="semester_id" name="semester_id" required>
+                    <option value="">Select semester...</option>
+                    {% for sem in semesters %}
+                      <option value="{{ sem.id }}" {{ 'selected' if form_data.semester_id == (sem.id|string) else '' }}>
+                        {{ sem.label }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="password" class="form-label cd-form-label">Password</label>
+                  <input type="password" class="form-control cd-input" id="password" name="password"
+                         placeholder="Min 8 chars, A-Z, a-z, 0-9" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="confirm_password" class="form-label cd-form-label">Confirm Password</label>
+                  <input type="password" class="form-control cd-input" id="confirm_password" name="confirm_password"
+                         placeholder="Re-enter password" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-cd-primary w-100 py-2 mt-4">
+                <i class="bi bi-person-plus me-1"></i> Create Student Account
+              </button>
+            </form>
+
+            <p class="small text-secondary text-center mt-4 mb-0">
+              Already have an account?
+              <a href="{{ url_for('auth.login') }}" class="fw-semibold" style="color: var(--cd-electric);">Sign In</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

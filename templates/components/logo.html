@@ -1,0 +1,18 @@
+{# Reusable CampusDock Brand Logo Component (graduation cap + document + cloud) #}
+{% macro campusdock_logo(size=36, show_text=True, theme='dark', show_tagline=False) %}
+<span class="cd-brand {{ 'cd-brand-light' if theme == 'light' else 'cd-brand-dark' }}">
+  <img src="{{ url_for('static', filename='icons/campusdock-logo.svg') }}"
+       alt="CampusDock logo"
+       width="{{ size }}"
+       height="{{ size }}"
+       class="cd-brand-mark">
+  {% if show_text %}
+  <span class="cd-brand-copy">
+    <span class="cd-brand-name">Campus<span class="cd-brand-accent">Dock</span></span>
+    {% if show_tagline %}
+    <span class="cd-brand-tagline">Your Campus. Your Knowledge. One Dock.</span>
+    {% endif %}
+  </span>
+  {% endif %}
+</span>
+{% endmacro %}

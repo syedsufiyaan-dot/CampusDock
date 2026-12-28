@@ -1,0 +1,170 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Admin Dashboard — {{ app_name }}{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block page_subheading %}Live platform metrics, pending reviews &amp; security activity{% endblock %}
+{% block sidebar_nav %}{% include 'admin/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<!-- KPI Strip -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-2">
+    <div class="cd-kpi-card">
+      <div>
+        <div class="cd-kpi-label">Students</div>
+        <div class="cd-kpi-value">{{ analytics.summary.students }}</div>
+      </div>
+      <div class="cd-icon-badge"><i class="bi bi-mortarboard"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="cd-kpi-card">
+      <div>
+        <div class="cd-kpi-label">Faculty</div>
+        <div class="cd-kpi-value">{{ analytics.summary.faculty }}</div>
+      </div>
+      <div class="cd-icon-badge is-cyan"><i class="bi bi-person-badge"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="cd-kpi-card">
+      <div>
+        <div class="cd-kpi-label">Documents</div>
+        <div class="cd-kpi-value">{{ analytics.summary.documents }}</div>
+      </div>
+      <div class="cd-icon-badge"><i class="bi bi-file-earmark-text"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="cd-kpi-card">
+      <div>
+        <div class="cd-kpi-label">Downloads</div>
+        <div class="cd-kpi-value">{{ analytics.summary.downloads }}</div>
+      </div>
+      <div class="cd-icon-badge is-success"><i class="bi bi-cloud-arrow-down"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="cd-kpi-card">
+      <div>
+        <div class="cd-kpi-label">Pending</div>
+        <div class="cd-kpi-value" style="color: var(--cd-warn);">{{ analytics.summary.pending }}</div>
+      </div>
+      <div class="cd-icon-badge is-warn"><i class="bi bi-hourglass-split"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="cd-kpi-card">
+      <div>
+        <div class="cd-kpi-label">Storage</div>
+        <div class="cd-kpi-value" style="font-size: 1.25rem;">{{ storage_human }}</div>
+        <div class="cd-kpi-meta">{{ analytics.summary.version_count }} versions</div>
+      </div>
+      <div class="cd-icon-badge is-navy"><i class="bi bi-hdd-stack"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart + Pending Reviews -->
+<div class="row g-3 mb-3 align-items-start">
+  <div class="col-lg-7">
+    <div class="cd-card">
+      <div class="cd-card-header">
+        <h2 class="cd-card-title">Department-Wise Uploads</h2>
+        <a href="{{ url_for('admin.analytics') }}" class="small fw-semibold" style="color: var(--cd-electric);">Full Analytics &rarr;</a>
+      </div>
+      <div style="position: relative; height: 250px;">
+        <canvas id="adminDeptChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="cd-card">
+      <div class="cd-card-header">
+        <h2 class="cd-card-title">Pending Approvals</h2>
+        <a href="{{ url_for('admin.approvals', status='pending') }}" class="small fw-semibold" style="color: var(--cd-electric);">Review All &rarr;</a>
+      </div>
+      {% if pending_preview %}
+        <div class="d-grid gap-2">
+          {% for item in pending_preview %}
+            <div class="cd-list-row">
+              <div class="text-truncate me-2">
+                <div class="fw-semibold small text-truncate" style="color: var(--cd-navy);">{{ item.title }}</div>
+                <div class="text-muted" style="font-size: 0.74rem;">
+                  {{ item.department_code }} &middot; {{ item.subject_code }} &middot; v{{ item.current_version_number }} &middot; {{ item.uploader_name }}
+                </div>
+              </div>
+              <a href="{{ url_for('admin.approvals', status='pending') }}" class="btn btn-cd-outline btn-sm py-1 px-2 flex-shrink-0">Review</a>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="cd-empty-state py-4">
+          <i class="bi bi-check2-circle text-success"></i>
+          <div class="small">All caught up — zero documents waiting for review.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Recent Audit Activity -->
+<div class="cd-card">
+  <div class="cd-card-header">
+    <h2 class="cd-card-title">Recent Activity</h2>
+    <a href="{{ url_for('admin.logs') }}" class="small fw-semibold" style="color: var(--cd-electric);">View Audit Logs &rarr;</a>
+  </div>
+  {% if recent_logs %}
+    <div class="table-responsive">
+      <table class="table cd-table align-middle">
+        <thead>
+          <tr><th>Time</th><th>Action</th><th>Actor</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          {% for log in recent_logs %}
+            <tr>
+              <td class="text-nowrap text-muted">{{ log.created_at }}</td>
+              <td><span class="badge bg-light text-dark border">{{ log.action }}</span></td>
+              <td class="text-nowrap">{{ log.actor_email or 'Anonymous' }}</td>
+              <td class="text-secondary">{{ log.details or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="cd-empty-state py-4">
+      <i class="bi bi-journal-text"></i>
+      <div class="small">No audit activity recorded yet.</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const deptData = {{ analytics.dept_uploads | tojson }};
+  const ctx = document.getElementById("adminDeptChart");
+  if (ctx) {
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: deptData.map(d => d.label),
+        datasets: [{
+          label: "Documents",
+          data: deptData.map(d => d.value),
+          backgroundColor: "rgba(37, 99, 235, 0.85)",
+          borderRadius: 6,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
+    });
+  }
+</script>
+{% endblock %}

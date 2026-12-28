@@ -1,0 +1,95 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Subjects — {{ app_name }}{% endblock %}
+{% block page_heading %}Subjects{% endblock %}
+{% block sidebar_nav %}{% include 'admin/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="cd-card mb-3">
+  <div class="cd-card-header mb-2">
+    <h2 class="cd-card-title"><i class="bi bi-book me-1 text-primary"></i>Add Subject</h2>
+  </div>
+  <form method="post" action="{{ url_for('admin.create_subject') }}" class="row g-2 align-items-end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-2">
+      <label class="form-label cd-form-label">Code</label>
+      <input type="text" name="code" class="form-control cd-input form-control-sm" placeholder="e.g., CS702" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label cd-form-label">Subject Name</label>
+      <input type="text" name="name" class="form-control cd-input form-control-sm" required>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label cd-form-label">Department</label>
+      <select name="department_id" class="form-select cd-select form-select-sm" required>
+        <option value="">Choose...</option>
+        {% for d in departments %}<option value="{{ d.id }}">{{ d.code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label cd-form-label">Semester</label>
+      <select name="semester_id" class="form-select cd-select form-select-sm" required>
+        <option value="">Choose...</option>
+        {% for s in semesters %}<option value="{{ s.id }}">{{ s.label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label cd-form-label">Description</label>
+      <input type="text" name="description" class="form-control cd-input form-control-sm" placeholder="Optional">
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-cd-primary btn-sm w-100">Add</button>
+    </div>
+  </form>
+</div>
+
+<div class="cd-card">
+  <form method="get" class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+    <select name="department_id" class="form-select cd-select form-select-sm" style="max-width: 260px;">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+        <option value="{{ d.id }}" {{ 'selected' if dept_filter == (d.id|string) else '' }}>{{ d.code }} — {{ d.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-cd-outline btn-sm">Filter</button>
+    {% if dept_filter %}
+      <a href="{{ url_for('admin.subjects') }}" class="btn btn-link btn-sm text-muted px-1">Reset</a>
+    {% endif %}
+  </form>
+
+  <div class="table-responsive">
+    <table class="table cd-table align-middle">
+      <thead>
+        <tr><th>Code</th><th>Subject</th><th>Department</th><th>Semester</th><th>Notes</th><th>Status</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for sub in subjects %}
+          <tr>
+            <td class="fw-bold">{{ sub.code }}</td>
+            <td>
+              <div class="fw-semibold">{{ sub.name }}</div>
+              {% if sub.description %}<div class="text-muted small">{{ sub.description }}</div>{% endif %}
+            </td>
+            <td>{{ sub.department_code }}</td>
+            <td class="text-nowrap">{{ sub.semester_label }}</td>
+            <td>{{ sub.note_count }}</td>
+            <td>
+              {% if sub.is_active %}<span class="cd-verified-badge">Active</span>
+              {% else %}<span class="badge bg-secondary-subtle text-secondary">Disabled</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <form method="post" action="{{ url_for('admin.toggle_subject_status', subject_id=sub.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm {{ 'btn-outline-warning' if sub.is_active else 'btn-outline-success' }} py-1 px-2" type="submit">
+                  {{ 'Disable' if sub.is_active else 'Enable' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No subjects found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

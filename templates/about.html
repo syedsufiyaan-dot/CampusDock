@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}About — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cd-page-hero">
+  <div class="container">
+    <span class="cd-eyebrow"><i class="bi bi-info-circle"></i> About {{ app_name }}</span>
+    <h1 class="cd-hero-title mb-2" style="font-size: clamp(1.8rem, 3vw, 2.4rem);">
+      Designed Like a Modern Campus Library. Engineered for Security.
+    </h1>
+    <p class="cd-hero-subtitle mb-0" style="max-width: 680px;">
+      {{ app_name }} replaces scattered chat links and duplicate folders with a single verified,
+      searchable, cloud-backed repository built for Students, Faculty, and Administrators.
+    </p>
+  </div>
+</section>
+
+<!-- ARCHITECTURE OVERVIEW -->
+<section id="architecture" class="cd-section">
+  <div class="container">
+    <div class="mb-4">
+      <span class="cd-section-kicker">Architecture</span>
+      <h2 class="cd-section-title">Modular 4-Layer Design</h2>
+      <p class="cd-section-lead mb-0">
+        Every responsibility lives in its own clean Python module so the platform stays maintainable,
+        auditable, and easy to extend.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="cd-card">
+          <div class="cd-step-num">1</div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">Responsive UI Layer</h3>
+          <p class="small text-secondary mb-0">
+            HTML5, CSS3, Bootstrap 5, Bootstrap Icons, JavaScript, and Chart.js sharing one cohesive design system.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="cd-card">
+          <div class="cd-step-num">2</div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">Flask Blueprints</h3>
+          <p class="small text-secondary mb-0">
+            Separate route modules for Auth, Admin, Faculty, and Student portals with server-side RBAC decorators.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="cd-card">
+          <div class="cd-step-num">3</div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">Document Services</h3>
+          <p class="small text-secondary mb-0">
+            SHA-256 deduplication, PyMuPDF text extraction, version sequencing, analytics queries, and QR generation.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="cd-card">
+          <div class="cd-step-num">4</div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">MySQL + Blob Storage</h3>
+          <p class="small text-secondary mb-0">
+            10 relational MySQL tables hold metadata &amp; search indexes; actual files live in object storage, never in MySQL.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY & HONEST CLOUD STORAGE DISCLOSURE -->
+<section id="security" class="cd-section cd-section-white border-top">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="cd-card">
+          <div class="cd-icon-badge"><i class="bi bi-shield-check"></i></div>
+          <h3 class="h5 fw-bold mb-2" style="color: var(--cd-navy);">Security by Design</h3>
+          <ul class="cd-check-list">
+            <li><i class="bi bi-check-circle-fill"></i><span>Werkzeug salted password hashing — plain-text passwords are never stored.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Parameterized SQL queries (<code>%s</code>) across all database helpers prevent SQL injection.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Global Flask-WTF CSRF protection on forms and state-changing actions.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Private blob storage &amp; protected download routes keep credentials off the frontend.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Server-side role authorization prevents URL tampering between Student, Faculty, and Admin views.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="cd-card">
+          <div class="cd-icon-badge is-cyan"><i class="bi bi-cloud-check"></i></div>
+          <h3 class="h5 fw-bold mb-2" style="color: var(--cd-navy);">Transparent Cloud Storage Adapter</h3>
+          <p class="text-secondary small mb-3">
+            CampusDock supports Microsoft Azure Blob Storage with private containers and short-lived
+            SAS access URLs. During local development before Azure credentials are configured, it runs
+            through an explicit <strong>Local Dev Storage Adapter</strong> and always displays the
+            active backend honestly.
+          </p>
+          <div class="p-3 rounded-3" style="background: var(--cd-surface-alt); border: 1px solid var(--cd-border);">
+            <div class="small text-muted mb-1">Currently Active Backend</div>
+            <div class="fw-bold" style="color: var(--cd-navy);">
+              <i class="bi {{ 'bi-cloud-check-fill text-info' if storage_status.backend == 'azure' else 'bi-hdd-stack-fill text-primary' }} me-1"></i>
+              {{ storage_status.label }}
+            </div>
+            <div class="small text-secondary mt-1">{{ storage_status.detail }}</div>
+          </div>
+          <div class="mt-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-cd-outline btn-sm">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Sign In to Portal
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

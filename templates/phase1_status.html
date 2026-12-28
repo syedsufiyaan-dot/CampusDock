@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}System Status — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cd-page-hero">
+  <div class="container">
+    <span class="cd-eyebrow"><i class="bi bi-activity"></i> Live Diagnostics</span>
+    <h1 class="cd-hero-title mb-2" style="font-size: clamp(1.7rem, 2.8vw, 2.25rem);">
+      System Status &amp; Health
+    </h1>
+    <p class="cd-hero-subtitle mb-0">
+      Real-time checks from the Flask backend, CSRF layer, active storage adapter, and MySQL database.
+    </p>
+  </div>
+</section>
+
+<section class="cd-section">
+  <div class="container" style="max-width: 820px;">
+    <div class="cd-card p-4">
+      <div class="d-flex justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom">
+        <div>
+          <div class="fw-semibold" style="color: var(--cd-navy);">Flask Backend &amp; CSRF Protection</div>
+          <div class="small text-secondary">Application factory running with HTTPOnly session cookies &amp; Flask-WTF CSRF enabled.</div>
+        </div>
+        <span class="cd-verified-badge"><i class="bi bi-check-circle-fill"></i> Ready</span>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom">
+        <div>
+          <div class="fw-semibold" style="color: var(--cd-navy);">Storage Adapter: {{ storage_status.label }}</div>
+          <div class="small text-secondary">{{ storage_status.detail }}</div>
+        </div>
+        <span class="cd-storage-pill {{ 'cd-storage-azure' if (storage_status.backend == 'azure' and storage_status.configured) else ('cd-storage-warn' if not storage_status.configured else 'cd-storage-local') }}">
+          {{ storage_status.backend | upper }}
+        </span>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom">
+        <div>
+          <div class="fw-semibold" style="color: var(--cd-navy);">MySQL Database ({{ db_health.database }})</div>
+          <div class="small text-secondary">{{ db_health.message }}</div>
+        </div>
+        {% if db_health.ok %}
+          <span class="cd-verified-badge"><i class="bi bi-check-circle-fill"></i> Connected</span>
+        {% else %}
+          <span class="cd-storage-pill cd-storage-warn"><i class="bi bi-exclamation-circle"></i> Pending Setup</span>
+        {% endif %}
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center gap-3">
+        <div>
+          <div class="fw-semibold" style="color: var(--cd-navy);">JSON Health Endpoint</div>
+          <div class="small text-secondary">Machine-readable status available at <code><a href="{{ url_for('health') }}">/health</a></code>.</div>
+        </div>
+        <a href="{{ url_for('health') }}" class="btn btn-cd-outline btn-sm">Open JSON</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

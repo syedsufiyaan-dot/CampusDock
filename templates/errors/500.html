@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}500 Server Error — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="cd-section">
+  <div class="container">
+    <div class="cd-card text-center mx-auto py-5" style="max-width: 540px;">
+      <div class="cd-icon-badge mx-auto" style="width: 60px; height: 60px; font-size: 1.6rem; background: var(--cd-danger-bg); color: var(--cd-danger);">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+      <div class="cd-section-kicker mt-2" style="color: var(--cd-danger);">Error 500</div>
+      <h1 class="h3 fw-bold mb-2" style="color: var(--cd-navy);">Something Went Wrong</h1>
+      <p class="text-secondary mb-4">
+        CampusDock hit an unexpected server error while processing your request.
+        Please try again shortly.
+      </p>
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{{ url_for('index') }}" class="btn btn-cd-primary">Return to Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

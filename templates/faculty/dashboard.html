@@ -1,0 +1,101 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Faculty Dashboard — {{ app_name }}{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block page_subheading %}Track your uploads, approval statuses, and student reach{% endblock %}
+{% block sidebar_nav %}{% include 'faculty/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<!-- KPI Strip -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Total Uploads</div><div class="cd-kpi-value">{{ analytics.summary.total_notes }}</div></div>
+      <div class="cd-icon-badge"><i class="bi bi-folder2-open"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Approved Notes</div><div class="cd-kpi-value text-success">{{ analytics.summary.approved }}</div></div>
+      <div class="cd-icon-badge is-success"><i class="bi bi-patch-check"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Pending Review</div><div class="cd-kpi-value" style="color: var(--cd-warn);">{{ analytics.summary.pending }}</div></div>
+      <div class="cd-icon-badge is-warn"><i class="bi bi-hourglass-split"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Total Downloads</div><div class="cd-kpi-value text-primary">{{ analytics.summary.downloads }}</div></div>
+      <div class="cd-icon-badge is-cyan"><i class="bi bi-cloud-arrow-down"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Two-Column Grid -->
+<div class="row g-3 align-items-start">
+  <div class="col-lg-7">
+    <div class="cd-card">
+      <div class="cd-card-header">
+        <h2 class="cd-card-title">Recently Uploaded Materials</h2>
+        <a href="{{ url_for('faculty.upload_note') }}" class="btn btn-cd-primary btn-sm py-1 px-2">
+          <i class="bi bi-plus-lg me-1"></i>Upload Notes
+        </a>
+      </div>
+      {% if recent_notes %}
+        <div class="table-responsive">
+          <table class="table cd-table align-middle">
+            <thead><tr><th>Title</th><th>Subject</th><th>Version</th><th>Status</th><th>Downloads</th></tr></thead>
+            <tbody>
+              {% for n in recent_notes %}
+                <tr>
+                  <td class="fw-semibold">{{ n.title }}</td>
+                  <td>{{ n.subject_code }}</td>
+                  <td><span class="badge bg-light text-dark border">v{{ n.current_version_number }}</span></td>
+                  <td>
+                    {% if n.approval_status == 'approved' %}<span class="cd-verified-badge">Verified</span>
+                    {% elif n.approval_status == 'rejected' %}<span class="badge bg-danger-subtle text-danger">Rejected</span>
+                    {% else %}<span class="cd-storage-pill cd-storage-warn">Pending</span>{% endif %}
+                  </td>
+                  <td class="fw-bold">{{ n.download_count }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="cd-empty-state py-4">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <div class="small">No notes uploaded yet. Click <strong>Upload Notes</strong> to publish your first resource.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="cd-card">
+      <div class="cd-card-header">
+        <h2 class="cd-card-title">Subject-Wise Uploads</h2>
+        <a href="{{ url_for('faculty.analytics') }}" class="small fw-semibold" style="color: var(--cd-electric);">Analytics &rarr;</a>
+      </div>
+      <div style="position: relative; height: 240px;"><canvas id="facSubChart"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const stats = {{ analytics.subject_stats | tojson }};
+  new Chart(document.getElementById("facSubChart"), {
+    type: "bar",
+    data: {
+      labels: stats.map(x => x.label),
+      datasets: [{ label: "Uploads", data: stats.map(x => x.uploads), backgroundColor: "#06B6D4", borderRadius: 6 }],
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
+</script>
+{% endblock %}

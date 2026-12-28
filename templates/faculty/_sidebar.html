@@ -1,0 +1,16 @@
+<a href="{{ url_for('faculty.dashboard') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'faculty.dashboard' else '' }}" title="Dashboard">
+  <i class="bi bi-grid-1x2"></i>
+  <span class="cd-nav-text">Dashboard</span>
+</a>
+<a href="{{ url_for('faculty.upload_note') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'faculty.upload_note' else '' }}" title="Upload Notes">
+  <i class="bi bi-cloud-arrow-up"></i>
+  <span class="cd-nav-text">Upload Notes</span>
+</a>
+<a href="{{ url_for('faculty.manage_notes') }}" class="cd-sidebar-link {{ 'active' if request.endpoint in ('faculty.manage_notes', 'faculty.edit_note', 'faculty.upload_new_version', 'faculty.version_history') else '' }}" title="Manage Notes">
+  <i class="bi bi-folder2-open"></i>
+  <span class="cd-nav-text">Manage Notes</span>
+</a>
+<a href="{{ url_for('faculty.analytics') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'faculty.analytics' else '' }}" title="Analytics">
+  <i class="bi bi-bar-chart-line"></i>
+  <span class="cd-nav-text">Analytics</span>
+</a>

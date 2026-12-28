@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% from 'components/logo.html' import campusdock_logo %}
+{% block title %}Sign In — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="cd-auth-wrap">
+  <div class="container">
+    <div class="cd-auth-card mx-auto" style="max-width: 920px;">
+      <div class="row g-0">
+        <!-- Branded Aside -->
+        <div class="col-lg-5">
+          <div class="cd-auth-aside">
+            <div>
+              {{ campusdock_logo(size=40, show_text=True, theme='light', show_tagline=False) }}
+              <h2 class="h4 fw-bold mt-4 mb-2">Welcome back to your campus dock.</h2>
+              <p class="small mb-4" style="color: #CBD5E1;">
+                Sign in with your Admin, Faculty, or Student account to access verified academic resources securely.
+              </p>
+              <ul class="cd-check-list small" style="color: #E2E8F0;">
+                <li><i class="bi bi-shield-lock-fill text-info"></i><span>Role-based session security &amp; CSRF protection.</span></li>
+                <li><i class="bi bi-search text-info"></i><span>Full-text PDF search &amp; instant previews.</span></li>
+                <li><i class="bi bi-patch-check-fill text-info"></i><span>Admin-verified academic repository.</span></li>
+              </ul>
+            </div>
+            <div class="small mt-4 pt-3 border-top border-secondary border-opacity-25" style="color: #94A3B8;">
+              Role-based access for Admin, Faculty &amp; Students.
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Pane -->
+        <div class="col-lg-7">
+          <div class="cd-auth-form-pane">
+            <div class="mb-4">
+              <span class="cd-section-kicker">Account Access</span>
+              <h1 class="h4 fw-bold mb-1" style="color: var(--cd-navy);">Sign In</h1>
+              <p class="small text-secondary mb-0">Enter your registered CampusDock credentials.</p>
+            </div>
+
+            <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ next_target }}">
+
+              <div class="mb-3">
+                <label for="email" class="form-label cd-form-label">Email Address</label>
+                <input type="email" class="form-control cd-input" id="email" name="email"
+                       value="{{ email }}" placeholder="you@campus.edu" required autofocus>
+              </div>
+
+              <div class="mb-4">
+                <label for="password" class="form-label cd-form-label">Password</label>
+                <div class="input-group">
+                  <input type="password" class="form-control cd-input" id="password" name="password"
+                         placeholder="Enter your password" required>
+                  <button class="btn btn-outline-secondary" type="button" id="togglePassword"
+                          aria-label="Toggle password visibility" style="border-color: var(--cd-border-strong);">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-cd-primary w-100 py-2">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to CampusDock
+              </button>
+            </form>
+
+            <p class="small text-secondary text-center mt-4 mb-0">
+              New student?
+              <a href="{{ url_for('auth.register') }}" class="fw-semibold" style="color: var(--cd-electric);">
+                Create a Student Account
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const toggleBtn = document.getElementById("togglePassword");
+  const pwInput = document.getElementById("password");
+  if (toggleBtn && pwInput) {
+    toggleBtn.addEventListener("click", () => {
+      const hidden = pwInput.type === "password";
+      pwInput.type = hidden ? "text" : "password";
+      toggleBtn.innerHTML = hidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Download History — {{ app_name }}{% endblock %}
+{% block page_heading %}Download History{% endblock %}
+{% block sidebar_nav %}{% include 'student/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="cd-card">
+  {% if history %}
+    <div class="table-responsive">
+      <table class="table cd-table align-middle">
+        <thead>
+          <tr><th>Document</th><th>Subject</th><th>Version</th><th>Size</th><th>Downloaded At</th></tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+            <tr>
+              <td class="fw-semibold">
+                <a href="{{ url_for('student.note_detail', note_id=h.note_id) }}" style="color: var(--cd-navy);">{{ h.title }}</a>
+                <div class="text-muted small">{{ h.original_filename }}</div>
+              </td>
+              <td>{{ h.subject_code }} &middot; {{ h.department_code }}</td>
+              <td><span class="badge bg-light text-dark border">v{{ h.version_number }}</span></td>
+              <td class="text-nowrap">{{ h.size_human }}</td>
+              <td class="text-muted text-nowrap">{{ h.downloaded_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="cd-empty-state">
+      <i class="bi bi-clock-history"></i>
+      <div class="fw-semibold text-dark mb-1">No downloads recorded yet</div>
+      <div class="small mb-3">Downloaded notes will appear here with version and timestamp details.</div>
+      <a href="{{ url_for('student.explore') }}" class="btn btn-cd-primary btn-sm">Explore Notes</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

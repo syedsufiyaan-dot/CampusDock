@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="CampusDock Logo">
+  <defs>
+    <linearGradient id="cdGrad" x1="8" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1B3A"/>
+      <stop offset="55%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="cdCyan" x1="20" y1="18" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded app badge -->
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="url(#cdGrad)"/>
+  <!-- Subtle cloud dock base -->
+  <path d="M18.5 46.5h26.5c4.14 0 7.5-3.16 7.5-7.05 0-3.57-2.82-6.52-6.48-6.98-.88-5.11-5.44-8.97-10.93-8.97-4.53 0-8.46 2.6-10.17 6.37-.48-.12-.98-.18-1.5-.18-3.84 0-6.95 2.95-6.95 6.6 0 .35.03.69.08 1.02-2.79.96-4.8 3.5-4.8 6.49 0 3.75 3.16 6.7 6.75 6.7z" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+  <!-- Academic document page centered in cloud -->
+  <rect x="23" y="25" width="18" height="22" rx="3" fill="#FFFFFF"/>
+  <path d="M27 32.5h10M27 36.5h10M27 40.5h6.5" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>
+  <!-- Graduation cap perched on top of the document -->
+  <path d="M32 13L15.5 20.5 32 28l16.5-7.5L32 13z" fill="url(#cdCyan)"/>
+  <path d="M22.5 23.8v4.3c0 2.1 4.25 3.9 9.5 3.9s9.5-1.8 9.5-3.9v-4.3L32 28l-9.5-4.2z" fill="#E0F2FE" fill-opacity="0.95"/>
+  <path d="M46.5 21.3v9.2" stroke="#67E8F9" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="46.5" cy="31.5" r="2.2" fill="#22D3EE"/>
+</svg>

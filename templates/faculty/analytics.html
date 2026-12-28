@@ -1,0 +1,74 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Analytics — {{ app_name }}{% endblock %}
+{% block page_heading %}Analytics{% endblock %}
+{% block sidebar_nav %}{% include 'faculty/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Total Notes</div><div class="cd-kpi-value">{{ analytics.summary.total_notes }}</div></div>
+      <div class="cd-icon-badge"><i class="bi bi-folder2-open"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Approved</div><div class="cd-kpi-value text-success">{{ analytics.summary.approved }}</div></div>
+      <div class="cd-icon-badge is-success"><i class="bi bi-patch-check"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Total Versions</div><div class="cd-kpi-value">{{ analytics.summary.versions }}</div></div>
+      <div class="cd-icon-badge is-cyan"><i class="bi bi-clock-history"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Total Downloads</div><div class="cd-kpi-value text-primary">{{ analytics.summary.downloads }}</div></div>
+      <div class="cd-icon-badge"><i class="bi bi-cloud-arrow-down"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="cd-card">
+      <div class="cd-card-header"><h2 class="cd-card-title">Downloads by Subject</h2></div>
+      <div style="position: relative; height: 260px;"><canvas id="subDlChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="cd-card">
+      <div class="cd-card-header"><h2 class="cd-card-title">Monthly Version Uploads</h2></div>
+      <div style="position: relative; height: 260px;"><canvas id="facMonthChart"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const d = {{ analytics | tojson }};
+  new Chart(document.getElementById("subDlChart"), {
+    type: "bar",
+    data: {
+      labels: d.subject_stats.map(x => x.label),
+      datasets: [
+        { label: "Uploads", data: d.subject_stats.map(x => x.uploads), backgroundColor: "#06B6D4", borderRadius: 6 },
+        { label: "Downloads", data: d.subject_stats.map(x => x.downloads), backgroundColor: "#2563EB", borderRadius: 6 },
+      ],
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
+  new Chart(document.getElementById("facMonthChart"), {
+    type: "line",
+    data: {
+      labels: d.monthly_uploads.map(x => x.month_key),
+      datasets: [{ label: "Versions", data: d.monthly_uploads.map(x => x.value), borderColor: "#2563EB", backgroundColor: "rgba(37,99,235,0.12)", fill: true, tension: 0.35 }],
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
+</script>
+{% endblock %}

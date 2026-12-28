@@ -1,0 +1,43 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Audit Logs — {{ app_name }}{% endblock %}
+{% block page_heading %}Audit Logs{% endblock %}
+{% block sidebar_nav %}{% include 'admin/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="cd-card">
+  <form method="get" class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+    <select name="action" class="form-select cd-select form-select-sm" style="max-width: 260px;">
+      <option value="">All Actions</option>
+      {% for act in actions %}
+        <option value="{{ act }}" {{ 'selected' if action_filter == act else '' }}>{{ act }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-cd-outline btn-sm">Filter</button>
+    {% if action_filter %}
+      <a href="{{ url_for('admin.logs') }}" class="btn btn-link btn-sm text-muted px-1">Reset</a>
+    {% endif %}
+  </form>
+
+  <div class="table-responsive">
+    <table class="table cd-table align-middle">
+      <thead>
+        <tr><th>Timestamp</th><th>Action</th><th>Actor</th><th>Role</th><th>IP</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        {% for row in logs %}
+          <tr>
+            <td class="text-nowrap text-muted">{{ row.created_at }}</td>
+            <td><span class="badge bg-light text-dark border">{{ row.action }}</span></td>
+            <td class="text-nowrap">{{ row.actor_email or 'Anonymous' }}</td>
+            <td>{{ row.actor_role or '—' }}</td>
+            <td class="text-muted">{{ row.ip_address or '—' }}</td>
+            <td class="text-secondary">{{ row.details or '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No log records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

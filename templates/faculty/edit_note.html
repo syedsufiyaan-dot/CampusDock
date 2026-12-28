@@ -1,0 +1,74 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Edit Note — {{ note.title }}{% endblock %}
+{% block page_heading %}Edit Metadata{% endblock %}
+{% block page_subheading %}{{ note.title }} &middot; v{{ note.current_version_number }}{% endblock %}
+{% block sidebar_nav %}{% include 'faculty/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="cd-card" style="max-width: 760px;">
+  <form method="post" action="{{ url_for('faculty.edit_note', note_id=note.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label cd-form-label">Document Title</label>
+      <input type="text" name="title" value="{{ note.title }}" class="form-control cd-input" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label cd-form-label">Description</label>
+      <textarea name="description" class="form-control cd-input" rows="3">{{ note.description or '' }}</textarea>
+    </div>
+    <div class="row g-2 mb-3">
+      <div class="col-md-4">
+        <label class="form-label cd-form-label">Department</label>
+        <select id="dept_sel" name="department_id" class="form-select cd-select form-select-sm" required>
+          {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if note.department_id == d.id else '' }}>{{ d.code }} — {{ d.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label cd-form-label">Semester</label>
+        <select id="sem_sel" name="semester_id" class="form-select cd-select form-select-sm" required>
+          {% for s in semesters %}<option value="{{ s.id }}" {{ 'selected' if note.semester_id == s.id else '' }}>{{ s.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label cd-form-label">Subject</label>
+        <select id="sub_sel" name="subject_id" class="form-select cd-select form-select-sm" required>
+          {% for sub in subjects %}
+            <option value="{{ sub.id }}" data-dept="{{ sub.department_id }}" data-sem="{{ sub.semester_id }}" {{ 'selected' if note.subject_id == sub.id else '' }}>
+              {{ sub.code }} — {{ sub.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label cd-form-label">Tags</label>
+      <input type="text" name="tags" value="{{ note.tags or '' }}" class="form-control cd-input form-control-sm">
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-cd-primary">Save Changes</button>
+      <a href="{{ url_for('faculty.manage_notes') }}" class="btn btn-cd-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const ds = document.getElementById("dept_sel");
+  const ss = document.getElementById("sem_sel");
+  const sub = document.getElementById("sub_sel");
+  const opts = Array.from(sub.querySelectorAll("option[data-dept]"));
+  function sync() {
+    let valid = false;
+    opts.forEach(o => {
+      const m = o.dataset.dept === ds.value && o.dataset.sem === ss.value;
+      o.hidden = !m; o.disabled = !m;
+      if (m && o.selected) valid = true;
+    });
+    if (!valid) sub.value = "";
+  }
+  ds.addEventListener("change", sync);
+  ss.addEventListener("change", sync);
+  sync();
+</script>
+{% endblock %}

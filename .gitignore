@@ -1,0 +1,23 @@
+# Environment secrets (never commit!)
+.env
+
+# Python virtual environment & bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local development file uploads (keep folder tracked via .gitkeep)
+uploads/*
+!uploads/.gitkeep
+
+# Generated QR cache or logs
+*.log
+*.tmp
+
+# IDE / OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,156 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Explore Notes — {{ app_name }}{% endblock %}
+{% block page_heading %}Explore Notes{% endblock %}
+{% block sidebar_nav %}
+  {% if current_user.role == 'admin' %}{% include 'admin/_sidebar.html' %}
+  {% elif current_user.role == 'faculty' %}{% include 'faculty/_sidebar.html' %}
+  {% else %}{% include 'student/_sidebar.html' %}{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Search & Filter Bar (compact, never stretches vertically) -->
+<section class="cd-search-panel" id="cdSearchPanel" aria-label="Search notes">
+  <form method="get" action="{{ url_for('student.explore') }}" id="cdSearchForm" class="row g-2 align-items-end">
+    <div class="col-12 col-lg-4">
+      <label class="form-label cd-form-label" for="searchQuery">Search Query</label>
+      <div class="cd-input-group-icon">
+        <i class="bi bi-search"></i>
+        <input type="text" id="searchQuery" name="q" value="{{ q }}"
+               class="form-control cd-input form-control-sm"
+               placeholder='e.g., "Unit 2" or "Minimum Edit Distance"'
+               autocomplete="off">
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label cd-form-label" for="filterDept">Department</label>
+      <select id="filterDept" name="department_id" class="form-select cd-select form-select-sm">
+        <option value="">All Depts</option>
+        {% for d in departments %}
+          <option value="{{ d.id }}" {{ 'selected' if dept_id == d.id else '' }}>{{ d.code }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label cd-form-label" for="filterSem">Semester</label>
+      <select id="filterSem" name="semester_id" class="form-select cd-select form-select-sm">
+        <option value="">All Sems</option>
+        {% for s in semesters %}
+          <option value="{{ s.id }}" {{ 'selected' if sem_id == s.id else '' }}>{{ s.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-4 col-lg-2">
+      <label class="form-label cd-form-label" for="filterSub">Subject</label>
+      <select id="filterSub" name="subject_id" class="form-select cd-select form-select-sm">
+        <option value="">All Subjects</option>
+        {% for sub in subjects %}
+          <option value="{{ sub.id }}" {{ 'selected' if sub_id == sub.id else '' }}>{{ sub.code }} — {{ sub.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-lg-2 d-flex gap-2">
+      <button type="submit" class="btn btn-cd-primary btn-sm flex-grow-1">
+        <i class="bi bi-search me-1"></i>Search
+      </button>
+      <a href="{{ url_for('student.explore') }}" class="btn btn-cd-outline btn-sm" title="Reset filters" aria-label="Reset filters">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </a>
+    </div>
+  </form>
+  <div class="cd-search-loading" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    <span>Searching verified notes and PDF content...</span>
+  </div>
+</section>
+
+<!-- Results Summary Bar (immediately visible below search bar) -->
+<section id="cdSearchResults" aria-live="polite">
+  <div class="cd-results-bar">
+    <span>
+      Showing <strong>{{ results | length }}</strong> verified document{{ '' if results | length == 1 else 's' }}
+      {% if q %}for &ldquo;<strong>{{ q }}</strong>&rdquo;{% endif %}
+    </span>
+    {% if q or dept_id or sem_id or sub_id %}
+      <a href="{{ url_for('student.explore') }}" class="small fw-semibold" style="color: var(--cd-electric);">Clear filters</a>
+    {% endif %}
+  </div>
+
+  {% if results %}
+    <div class="row g-3">
+      {% for r in results %}
+        <div class="col-md-6 col-xl-4">
+          <article class="cd-result-card">
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div class="d-flex flex-wrap gap-1 align-items-center">
+                  <span class="cd-verified-badge"><i class="bi bi-patch-check-fill"></i> Verified</span>
+                  <span class="badge bg-light text-dark border">v{{ r.current_version_number }}</span>
+                  <span class="badge bg-light text-dark border text-uppercase">{{ r.file_extension }}</span>
+                </div>
+                <form method="post" action="{{ url_for('student.toggle_bookmark', note_id=r.id) }}" class="m-0">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-link p-0 text-decoration-none" title="Toggle bookmark" aria-label="Toggle bookmark">
+                    <i class="bi {{ 'bi-bookmark-fill text-primary' if r.id in bookmarked_ids else 'bi-bookmark text-muted' }} fs-6"></i>
+                  </button>
+                </form>
+              </div>
+
+              <h2 class="h6 fw-bold mb-1">
+                <a href="{{ url_for('student.note_detail', note_id=r.id) }}" style="color: var(--cd-navy);">{{ r.title }}</a>
+              </h2>
+              <div class="small text-muted mb-2">
+                {{ r.subject_code }} — {{ r.subject_name }} &middot; {{ r.department_code }} &middot; {{ r.semester_label }}
+              </div>
+
+              {% if r.match_source %}
+                <div class="mb-2">
+                  <span class="badge" style="background: #ECFEFF; color: #0E7490; border: 1px solid #A5F3FC;">
+                    <i class="bi bi-check2-circle me-1"></i>Matched in {{ r.match_source }}
+                  </span>
+                </div>
+              {% endif %}
+
+              {% if r.match_parts %}
+                <div class="cd-snippet-box mb-1">
+                  <i class="bi bi-file-earmark-text me-1"></i>{{ r.match_parts.before }}<mark class="cd-snippet-mark">{{ r.match_parts.match }}</mark>{{ r.match_parts.after }}
+                </div>
+              {% elif r.match_snippet %}
+                <div class="cd-snippet-box mb-1">
+                  <i class="bi bi-file-earmark-text me-1"></i>{{ r.match_snippet }}
+                </div>
+              {% elif r.description %}
+                <p class="small text-secondary mb-0">{{ r.description }}</p>
+              {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center gap-2 pt-2 border-top small text-muted">
+              <span class="text-truncate">{{ r.uploader_name }} &middot; {{ r.size_human }} &middot; <i class="bi bi-download"></i> {{ r.download_count }}</span>
+              <div class="d-flex gap-1 flex-shrink-0">
+                <a href="{{ url_for('student.note_detail', note_id=r.id) }}" class="btn btn-cd-outline btn-sm py-1 px-2">Preview</a>
+                <a href="{{ url_for('notes.download', note_id=r.id) }}" class="btn btn-cd-primary btn-sm py-1 px-2" title="Download">
+                  <i class="bi bi-download"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="cd-card cd-empty-state">
+      <i class="bi bi-search"></i>
+      <div class="fw-semibold text-dark mb-1">No matching verified documents found</div>
+      <div class="small mb-3">
+        {% if q %}
+          No approved notes matched &ldquo;<strong>{{ q }}</strong>&rdquo; in their title, metadata, or extracted PDF text.
+        {% else %}
+          There are no approved notes matching the selected filters yet.
+        {% endif %}
+      </div>
+      {% if q or dept_id or sem_id or sub_id %}
+        <a href="{{ url_for('student.explore') }}" class="btn btn-cd-outline btn-sm">Show All Verified Notes</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

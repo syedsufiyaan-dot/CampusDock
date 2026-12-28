@@ -1,0 +1,58 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Reports — {{ app_name }}{% endblock %}
+{% block page_heading %}Reports{% endblock %}
+{% block sidebar_nav %}{% include 'admin/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 mb-3 flex-wrap">
+  {% for st in ['open', 'resolved', 'dismissed', 'all'] %}
+    <a href="{{ url_for('admin.reports', status=st) }}" class="btn btn-sm {{ 'btn-cd-primary' if status_filter == st else 'btn-cd-outline' }}">{{ st|capitalize }}</a>
+  {% endfor %}
+</div>
+
+<div class="cd-card">
+  {% if reports %}
+    <div class="table-responsive">
+      <table class="table cd-table align-middle">
+        <thead>
+          <tr><th>Document</th><th>Reason &amp; Details</th><th>Reported By</th><th>Status</th><th class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for r in reports %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ r.note_title }}</div>
+                <div class="text-muted small">v{{ r.current_version_number }} &middot; {{ r.created_at }}</div>
+              </td>
+              <td>
+                <span class="badge bg-warning-subtle text-warning-emphasis border">{{ r.reason }}</span>
+                <div class="mt-1">{{ r.details }}</div>
+                {% if r.admin_note %}<div class="text-muted small mt-1">Admin note: {{ r.admin_note }}</div>{% endif %}
+              </td>
+              <td>{{ r.reporter_name }}<div class="text-muted small">{{ r.reporter_email }}</div></td>
+              <td><span class="badge bg-light text-dark border">{{ r.status }}</span></td>
+              <td class="text-end">
+                {% if r.status == 'open' %}
+                  <form method="post" action="{{ url_for('admin.update_report', report_id=r.id) }}" class="d-flex gap-1 justify-content-end flex-wrap">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="text" name="admin_note" class="form-control cd-input form-control-sm" placeholder="Optional note" style="max-width: 150px;">
+                    <button name="status" value="resolved" class="btn btn-sm btn-success py-1 px-2">Resolve</button>
+                    <button name="status" value="dismissed" class="btn btn-sm btn-outline-secondary py-1 px-2">Dismiss</button>
+                  </form>
+                {% else %}
+                  <span class="text-muted small">By {{ r.resolver_name or 'Admin' }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="cd-empty-state">
+      <i class="bi bi-flag"></i>
+      <div class="small">No reports under &ldquo;{{ status_filter }}&rdquo;.</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

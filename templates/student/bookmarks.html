@@ -1,0 +1,44 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Bookmarks — {{ app_name }}{% endblock %}
+{% block page_heading %}Bookmarks{% endblock %}
+{% block sidebar_nav %}{% include 'student/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="cd-card">
+  {% if bookmarks %}
+    <div class="table-responsive">
+      <table class="table cd-table align-middle">
+        <thead>
+          <tr><th>Title</th><th>Subject &amp; Dept</th><th>Version</th><th>Saved</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for b in bookmarks %}
+            <tr>
+              <td class="fw-semibold">
+                <a href="{{ url_for('student.note_detail', note_id=b.id) }}" style="color: var(--cd-navy);">{{ b.title }}</a>
+              </td>
+              <td>{{ b.subject_code }} — {{ b.subject_name }}<div class="text-muted small">{{ b.department_code }} &middot; {{ b.semester_label }}</div></td>
+              <td><span class="badge bg-light text-dark border">v{{ b.current_version_number }}</span></td>
+              <td class="text-muted text-nowrap">{{ b.bookmarked_at }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('notes.download', note_id=b.id) }}" class="btn btn-cd-primary btn-sm py-1 px-2">Download</a>
+                <form method="post" action="{{ url_for('student.toggle_bookmark', note_id=b.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="cd-empty-state">
+      <i class="bi bi-bookmark"></i>
+      <div class="fw-semibold text-dark mb-1">No bookmarks yet</div>
+      <div class="small mb-3">Save notes while exploring to access them quickly before exams.</div>
+      <a href="{{ url_for('student.explore') }}" class="btn btn-cd-primary btn-sm">Explore Notes</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

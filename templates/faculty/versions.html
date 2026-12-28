@@ -1,0 +1,45 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Version History — {{ note.title }}{% endblock %}
+{% block page_heading %}Version History{% endblock %}
+{% block page_subheading %}{{ note.title }} &middot; {{ note.subject_code }}{% endblock %}
+{% block sidebar_nav %}{% include 'faculty/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 mb-3 flex-wrap">
+  <a href="{{ url_for('faculty.manage_notes') }}" class="btn btn-cd-outline btn-sm py-1 px-2">
+    <i class="bi bi-arrow-left me-1"></i>Back to Manage Notes
+  </a>
+  <a href="{{ url_for('faculty.upload_new_version', note_id=note.id) }}" class="btn btn-cd-primary btn-sm py-1 px-2">
+    <i class="bi bi-plus-lg me-1"></i>Upload New Version
+  </a>
+</div>
+
+<div class="cd-card">
+  <div class="table-responsive">
+    <table class="table cd-table align-middle">
+      <thead>
+        <tr><th>Version</th><th>Filename</th><th>Size</th><th>SHA-256</th><th>Storage</th><th>Uploaded</th><th>Summary</th><th class="text-end">Download</th></tr>
+      </thead>
+      <tbody>
+        {% for v in versions %}
+          <tr>
+            <td class="text-nowrap">
+              <span class="badge {{ 'bg-primary' if v.id == note.current_version_id else 'bg-light text-dark border' }}">v{{ v.version_number }}</span>
+              {% if v.id == note.current_version_id %}<span class="text-muted small ms-1">Latest</span>{% endif %}
+            </td>
+            <td>{{ v.original_filename }}</td>
+            <td class="text-nowrap">{{ v.size_human }}</td>
+            <td><code>{{ v.sha256_hash[:12] }}...</code></td>
+            <td>{{ v.storage_backend | upper }}</td>
+            <td>{{ v.uploader_name }}<div class="text-muted small">{{ v.created_at }}</div></td>
+            <td>{{ v.change_summary or '—' }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('notes.download_version', note_id=note.id, version_id=v.id) }}" class="btn btn-sm btn-outline-primary py-1 px-2">Download</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

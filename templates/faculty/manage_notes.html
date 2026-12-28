@@ -1,0 +1,58 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Manage Notes — {{ app_name }}{% endblock %}
+{% block page_heading %}Manage Notes{% endblock %}
+{% block sidebar_nav %}{% include 'faculty/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+  <a href="{{ url_for('faculty.upload_note') }}" class="btn btn-cd-primary btn-sm">
+    <i class="bi bi-cloud-arrow-up me-1"></i>Upload Notes
+  </a>
+</div>
+
+<div class="cd-card">
+  {% if notes %}
+    <div class="table-responsive">
+      <table class="table cd-table align-middle">
+        <thead>
+          <tr><th>Document</th><th>Subject &amp; Dept</th><th>Version</th><th>Status</th><th>Downloads</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for n in notes %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ n.title }}</div>
+                <div class="text-muted small">{{ n.original_filename }} &middot; {{ n.size_human }} &middot; {{ n.storage_backend | upper }}</div>
+                {% if n.rejection_reason %}
+                  <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>Admin note: {{ n.rejection_reason }}</div>
+                {% endif %}
+              </td>
+              <td>{{ n.subject_code }} — {{ n.subject_name }}<div class="text-muted small">{{ n.department_code }} &middot; {{ n.semester_label }}</div></td>
+              <td><span class="badge bg-light text-dark border">v{{ n.current_version_number }}</span></td>
+              <td>
+                {% if n.approval_status == 'approved' %}<span class="cd-verified-badge"><i class="bi bi-patch-check-fill"></i> Verified</span>
+                {% elif n.approval_status == 'rejected' %}<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Rejected</span>
+                {% else %}<span class="cd-storage-pill cd-storage-warn">Pending</span>{% endif %}
+              </td>
+              <td class="fw-bold">{{ n.download_count }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('notes.preview', note_id=n.id) }}" target="_blank" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Preview"><i class="bi bi-eye"></i></a>
+                <a href="{{ url_for('faculty.edit_note', note_id=n.id) }}" class="btn btn-sm btn-outline-primary py-1 px-2">Edit</a>
+                <a href="{{ url_for('faculty.upload_new_version', note_id=n.id) }}" class="btn btn-sm btn-outline-info py-1 px-2">New Ver</a>
+                <a href="{{ url_for('faculty.version_history', note_id=n.id) }}" class="btn btn-sm btn-outline-dark py-1 px-2">History</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="cd-empty-state">
+      <i class="bi bi-folder2-open"></i>
+      <div class="fw-semibold text-dark mb-1">No uploaded notes yet</div>
+      <div class="small mb-3">Upload your first PDF, PPTX, or DOCX resource to submit for verification.</div>
+      <a href="{{ url_for('faculty.upload_note') }}" class="btn btn-cd-primary btn-sm">Upload Notes</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

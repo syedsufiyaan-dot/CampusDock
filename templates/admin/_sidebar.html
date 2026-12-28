@@ -1,0 +1,32 @@
+<a href="{{ url_for('admin.dashboard') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'admin.dashboard' else '' }}" title="Dashboard">
+  <i class="bi bi-grid-1x2"></i>
+  <span class="cd-nav-text">Dashboard</span>
+</a>
+<a href="{{ url_for('admin.approvals') }}" class="cd-sidebar-link {{ 'active' if request.endpoint in ('admin.approvals', 'admin.note_versions') else '' }}" title="Note Approvals">
+  <i class="bi bi-patch-check"></i>
+  <span class="cd-nav-text">Note Approvals</span>
+</a>
+<a href="{{ url_for('admin.users') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'admin.users' else '' }}" title="Users">
+  <i class="bi bi-people"></i>
+  <span class="cd-nav-text">Users</span>
+</a>
+<a href="{{ url_for('admin.departments') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'admin.departments' else '' }}" title="Departments">
+  <i class="bi bi-building"></i>
+  <span class="cd-nav-text">Departments</span>
+</a>
+<a href="{{ url_for('admin.subjects') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'admin.subjects' else '' }}" title="Subjects">
+  <i class="bi bi-book"></i>
+  <span class="cd-nav-text">Subjects</span>
+</a>
+<a href="{{ url_for('admin.reports') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'admin.reports' else '' }}" title="Reports">
+  <i class="bi bi-flag"></i>
+  <span class="cd-nav-text">Reports</span>
+</a>
+<a href="{{ url_for('admin.analytics') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'admin.analytics' else '' }}" title="Analytics">
+  <i class="bi bi-bar-chart-line"></i>
+  <span class="cd-nav-text">Analytics</span>
+</a>
+<a href="{{ url_for('admin.logs') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'admin.logs' else '' }}" title="Audit Logs">
+  <i class="bi bi-journal-text"></i>
+  <span class="cd-nav-text">Audit Logs</span>
+</a>

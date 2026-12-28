@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}404 Page Not Found — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="cd-section">
+  <div class="container">
+    <div class="cd-card text-center mx-auto py-5" style="max-width: 540px;">
+      <div class="cd-icon-badge is-cyan mx-auto" style="width: 60px; height: 60px; font-size: 1.6rem;">
+        <i class="bi bi-compass"></i>
+      </div>
+      <div class="cd-section-kicker mt-2">Error 404</div>
+      <h1 class="h3 fw-bold mb-2" style="color: var(--cd-navy);">Page Not Found</h1>
+      <p class="text-secondary mb-4">
+        The page or document link you requested doesn't exist or may have moved.
+      </p>
+      <a href="{{ url_for('index') }}" class="btn btn-cd-primary">
+        <i class="bi bi-house-door me-1"></i>Return to Home
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

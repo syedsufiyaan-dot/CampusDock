@@ -1,0 +1,143 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}{{ note.title }} — {{ app_name }}{% endblock %}
+{% block page_heading %}{{ note.title }}{% endblock %}
+{% block page_subheading %}{{ note.department_code }} &middot; {{ note.semester_label }} &middot; {{ note.subject_code }} — {{ note.subject_name }}{% endblock %}
+{% block sidebar_nav %}
+  {% if current_user.role == 'admin' %}{% include 'admin/_sidebar.html' %}
+  {% elif current_user.role == 'faculty' %}{% include 'faculty/_sidebar.html' %}
+  {% else %}{% include 'student/_sidebar.html' %}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('student.explore') }}" class="btn btn-cd-outline btn-sm py-1 px-2">
+    <i class="bi bi-arrow-left me-1"></i>Back to Notes
+  </a>
+</div>
+
+<div class="row g-3 align-items-start">
+  <!-- Main Viewer Column -->
+  <div class="col-lg-8 d-grid gap-3">
+    <div class="cd-card">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          {% if note.approval_status == 'approved' %}
+            <span class="cd-verified-badge"><i class="bi bi-patch-check-fill"></i> Admin Verified</span>
+          {% else %}
+            <span class="cd-storage-pill cd-storage-warn">{{ note.approval_status | upper }}</span>
+          {% endif %}
+          <span class="badge bg-light text-dark border">v{{ note.current_version_number }}</span>
+          <span class="badge bg-light text-dark border text-uppercase">{{ note.file_extension }}</span>
+        </div>
+
+        <div class="d-flex gap-2">
+          {% if note.approval_status == 'approved' %}
+            <form method="post" action="{{ url_for('student.toggle_bookmark', note_id=note.id) }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-cd-outline btn-sm">
+                <i class="bi {{ 'bi-bookmark-fill text-primary' if is_bookmarked else 'bi-bookmark' }} me-1"></i>
+                {{ 'Bookmarked' if is_bookmarked else 'Bookmark' }}
+              </button>
+            </form>
+          {% endif %}
+          <a href="{{ url_for('notes.download', note_id=note.id) }}" class="btn btn-cd-primary btn-sm">
+            <i class="bi bi-download me-1"></i>Download
+          </a>
+        </div>
+      </div>
+
+      {% if note.description %}
+        <p class="small text-secondary mb-3">{{ note.description }}</p>
+      {% endif %}
+
+      {% if note.file_extension == 'pdf' %}
+        <div class="rounded-3 overflow-hidden border" style="height: 600px; background: #0F172A;">
+          <iframe src="{{ url_for('notes.preview', note_id=note.id) }}"
+                  title="PDF preview for {{ note.title }}"
+                  width="100%" height="100%" style="border: 0;"></iframe>
+        </div>
+      {% else %}
+        <div class="cd-empty-state rounded-3 border" style="background: var(--cd-surface-alt);">
+          <i class="bi bi-file-earmark-richtext text-primary"></i>
+          <div class="fw-semibold text-dark mb-1">{{ note.original_filename }}</div>
+          <p class="small text-secondary mb-3">
+            Inline preview is available for PDF files. Download to open this <strong>.{{ note.file_extension | upper }}</strong> document.
+          </p>
+          <a href="{{ url_for('notes.download', note_id=note.id) }}" class="btn btn-cd-primary btn-sm">Download Document</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="cd-card">
+      <div class="cd-card-header">
+        <h2 class="cd-card-title"><i class="bi bi-clock-history me-1 text-primary"></i>Version History</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table cd-table align-middle">
+          <thead>
+            <tr><th>Version</th><th>Filename</th><th>Size</th><th>Uploaded</th><th>Summary</th></tr>
+          </thead>
+          <tbody>
+            {% for v in versions %}
+              <tr>
+                <td><span class="badge {{ 'bg-primary' if v.id == note.current_version_id else 'bg-light text-dark border' }}">v{{ v.version_number }}</span></td>
+                <td>{{ v.original_filename }}</td>
+                <td class="text-nowrap">{{ v.size_human }}</td>
+                <td>{{ v.uploader_name }}<div class="text-muted small">{{ v.created_at }}</div></td>
+                <td>{{ v.change_summary or '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Details / QR / Report -->
+  <div class="col-lg-4 d-grid gap-3">
+    <div class="cd-card">
+      <div class="cd-card-header">
+        <h2 class="cd-card-title">Document Details</h2>
+      </div>
+      <dl class="row small mb-0 gy-2">
+        <dt class="col-5 text-muted">Uploaded By</dt><dd class="col-7 mb-0 fw-semibold">{{ note.uploader_name }}</dd>
+        <dt class="col-5 text-muted">Version</dt><dd class="col-7 mb-0">v{{ note.current_version_number }}</dd>
+        <dt class="col-5 text-muted">Upload Date</dt><dd class="col-7 mb-0">{{ note.version_created_at or note.created_at }}</dd>
+        <dt class="col-5 text-muted">File Size</dt><dd class="col-7 mb-0">{{ note.size_human }}</dd>
+        {% if note.page_count %}<dt class="col-5 text-muted">Pages</dt><dd class="col-7 mb-0">{{ note.page_count }}</dd>{% endif %}
+        <dt class="col-5 text-muted">Storage</dt><dd class="col-7 mb-0 text-uppercase">{{ note.storage_backend }}</dd>
+        <dt class="col-5 text-muted">Views / DL</dt><dd class="col-7 mb-0">{{ note.view_count }} / {{ note.download_count }}</dd>
+        <dt class="col-5 text-muted">SHA-256</dt><dd class="col-7 mb-0"><code title="{{ note.sha256_hash }}">{{ note.sha256_hash[:12] }}...</code></dd>
+        {% if note.tags %}<dt class="col-5 text-muted">Tags</dt><dd class="col-7 mb-0">{{ note.tags }}</dd>{% endif %}
+      </dl>
+    </div>
+
+    {% if note.approval_status == 'approved' %}
+      <div class="cd-card text-center">
+        <h2 class="cd-card-title mb-1"><i class="bi bi-qr-code me-1 text-info"></i>QR Document Access</h2>
+        <p class="small text-muted mb-2">Scan to open this verified document after sign-in.</p>
+        <img src="{{ url_for('notes.qr_code', note_id=note.id) }}" alt="QR code for {{ note.title }}" class="img-fluid rounded-3 border p-2 bg-white" style="max-width: 164px;">
+      </div>
+
+      <div class="cd-card">
+        <h2 class="cd-card-title mb-2"><i class="bi bi-flag me-1 text-warning"></i>Report an Issue</h2>
+        <form method="post" action="{{ url_for('student.report_note', note_id=note.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2">
+            <select name="reason" class="form-select cd-select form-select-sm" required>
+              <option value="">Select reason...</option>
+              {% for code, label in report_reasons.items() %}
+                <option value="{{ code }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <textarea name="details" class="form-control cd-input form-control-sm" rows="2" minlength="5" required placeholder="Briefly describe the issue..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-outline-warning btn-sm w-100 fw-semibold">Submit Report</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

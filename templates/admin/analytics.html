@@ -1,0 +1,133 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Analytics — {{ app_name }}{% endblock %}
+{% block page_heading %}Analytics{% endblock %}
+{% block sidebar_nav %}{% include 'admin/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Approved Notes</div><div class="cd-kpi-value">{{ analytics.summary.approved }}</div></div>
+      <div class="cd-icon-badge is-success"><i class="bi bi-patch-check"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Total Downloads</div><div class="cd-kpi-value">{{ analytics.summary.downloads }}</div></div>
+      <div class="cd-icon-badge"><i class="bi bi-cloud-arrow-down"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Stored Versions</div><div class="cd-kpi-value">{{ analytics.summary.version_count }}</div></div>
+      <div class="cd-icon-badge is-cyan"><i class="bi bi-clock-history"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="cd-kpi-card">
+      <div><div class="cd-kpi-label">Storage Used</div><div class="cd-kpi-value" style="font-size: 1.3rem;">{{ storage_human }}</div></div>
+      <div class="cd-icon-badge is-navy"><i class="bi bi-hdd-stack"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="cd-card">
+      <div class="cd-card-header"><h2 class="cd-card-title">Most Downloaded Subjects</h2></div>
+      <div style="position: relative; height: 250px;"><canvas id="subjectChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="cd-card">
+      <div class="cd-card-header"><h2 class="cd-card-title">Department-Wise Uploads</h2></div>
+      <div style="position: relative; height: 250px;"><canvas id="deptChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="cd-card">
+      <div class="cd-card-header"><h2 class="cd-card-title">Monthly Upload Activity</h2></div>
+      <div style="position: relative; height: 240px;"><canvas id="monthlyChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="cd-card">
+      <div class="cd-card-header"><h2 class="cd-card-title">Storage by Backend</h2></div>
+      <div style="position: relative; height: 240px;"><canvas id="storageChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="cd-card">
+  <div class="cd-card-header"><h2 class="cd-card-title">Most Popular Documents</h2></div>
+  {% if analytics.popular_notes %}
+    <div class="table-responsive">
+      <table class="table cd-table align-middle">
+        <thead><tr><th>Title</th><th>Subject</th><th>Views</th><th>Downloads</th></tr></thead>
+        <tbody>
+          {% for n in analytics.popular_notes %}
+            <tr>
+              <td class="fw-semibold">{{ n.title }}</td>
+              <td>{{ n.subject_code }}</td>
+              <td>{{ n.view_count }}</td>
+              <td class="fw-bold text-primary">{{ n.download_count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="cd-empty-state py-4"><i class="bi bi-bar-chart"></i><div class="small">No documents uploaded yet.</div></div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const analytics = {{ analytics | tojson }};
+  new Chart(document.getElementById("subjectChart"), {
+    type: "bar",
+    data: {
+      labels: analytics.subject_downloads.map(x => x.label),
+      datasets: [{ label: "Downloads", data: analytics.subject_downloads.map(x => x.value), backgroundColor: "#06B6D4", borderRadius: 6 }],
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
+  new Chart(document.getElementById("deptChart"), {
+    type: "bar",
+    data: {
+      labels: analytics.dept_uploads.map(x => x.label),
+      datasets: [{ label: "Uploads", data: analytics.dept_uploads.map(x => x.value), backgroundColor: "#2563EB", borderRadius: 6 }],
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
+  new Chart(document.getElementById("monthlyChart"), {
+    type: "line",
+    data: {
+      labels: analytics.monthly_uploads.map(x => x.month_key),
+      datasets: [{
+        label: "Versions Uploaded",
+        data: analytics.monthly_uploads.map(x => x.value),
+        borderColor: "#1D4ED8",
+        backgroundColor: "rgba(37,99,235,0.12)",
+        fill: true,
+        tension: 0.35,
+      }],
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
+  const sb = analytics.storage_by_backend;
+  new Chart(document.getElementById("storageChart"), {
+    type: "doughnut",
+    data: {
+      labels: sb.length ? sb.map(x => x.label.toUpperCase()) : ["No Files"],
+      datasets: [{
+        data: sb.length ? sb.map(x => Math.max(1, Number(x.bytes))) : [1],
+        backgroundColor: ["#2563EB", "#06B6D4", "#CBD5E1"],
+      }],
+    },
+    options: { responsive: true, maintainAspectRatio: false },
+  });
+</script>
+{% endblock %}

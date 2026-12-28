@@ -1,0 +1,30 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Upload New Version — {{ note.title }}{% endblock %}
+{% block page_heading %}Upload New Version{% endblock %}
+{% block page_subheading %}{{ note.title }} (currently v{{ note.current_version_number }}){% endblock %}
+{% block sidebar_nav %}{% include 'faculty/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="cd-card" style="max-width: 720px;">
+  <div class="p-3 rounded-3 small mb-3" style="background: var(--cd-info-bg); color: #1E3A8A; border: 1px solid #BFDBFE;">
+    <i class="bi bi-clock-history me-1"></i>
+    Previous versions are <strong>preserved</strong> automatically. The updated file receives the next version number and goes back to Admin verification.
+  </div>
+  <form method="post" action="{{ url_for('faculty.upload_new_version', note_id=note.id) }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label cd-form-label">Change Summary</label>
+      <input type="text" name="change_summary" class="form-control cd-input form-control-sm" maxlength="255"
+             placeholder="e.g., Added solved examples and corrected formula on page 4" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label cd-form-label">Updated Document File (PDF, PPT, PPTX, DOCX)</label>
+      <input type="file" name="document" class="form-control cd-input form-control-sm" accept=".pdf,.ppt,.pptx,.docx" required>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-cd-primary"><i class="bi bi-upload me-1"></i>Publish New Version</button>
+      <a href="{{ url_for('faculty.manage_notes') }}" class="btn btn-cd-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

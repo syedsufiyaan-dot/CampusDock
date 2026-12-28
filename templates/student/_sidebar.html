@@ -1,0 +1,16 @@
+<a href="{{ url_for('student.dashboard') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'student.dashboard' else '' }}" title="Dashboard">
+  <i class="bi bi-grid-1x2"></i>
+  <span class="cd-nav-text">Dashboard</span>
+</a>
+<a href="{{ url_for('student.explore') }}" class="cd-sidebar-link {{ 'active' if request.endpoint in ('student.explore', 'student.note_detail') else '' }}" title="Explore Notes">
+  <i class="bi bi-search"></i>
+  <span class="cd-nav-text">Explore Notes</span>
+</a>
+<a href="{{ url_for('student.bookmarks') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'student.bookmarks' else '' }}" title="Bookmarks">
+  <i class="bi bi-bookmark-heart"></i>
+  <span class="cd-nav-text">Bookmarks</span>
+</a>
+<a href="{{ url_for('student.history') }}" class="cd-sidebar-link {{ 'active' if request.endpoint == 'student.history' else '' }}" title="Download History">
+  <i class="bi bi-clock-history"></i>
+  <span class="cd-nav-text">Download History</span>
+</a>

@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+{% block title %}{{ app_name }} — Every Academic Resource. One Smart Destination.{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="cd-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="cd-eyebrow">
+          <i class="bi bi-stars"></i> Smart Cloud-Based Academic Library
+        </span>
+        <h1 class="cd-hero-title">
+          Every Academic Resource.<br>One Smart Destination.
+        </h1>
+        <p class="cd-hero-subtitle">
+          Discover, organize and access verified academic resources through a secure
+          cloud-powered campus library.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('student.explore') }}" class="btn btn-cd-primary btn-lg px-4">
+            <i class="bi bi-compass me-2"></i>Explore Library
+          </a>
+          <a href="{{ role_home_url(current_user.role) if current_user else url_for('auth.register') }}" class="btn btn-cd-ghost-light btn-lg px-4">
+            Get Started <i class="bi bi-arrow-right ms-2"></i>
+          </a>
+        </div>
+        <div class="cd-hero-meta">
+          <span><i class="bi bi-patch-check-fill"></i> Admin-Verified Notes</span>
+          <span><i class="bi bi-search"></i> Inside-PDF Search</span>
+          <span><i class="bi bi-fingerprint"></i> SHA-256 Deduplication</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6 text-center cd-hero-visual">
+        <img src="{{ url_for('static', filename='images/hero-dock.svg') }}"
+             alt="CampusDock cloud document repository illustration"
+             class="img-fluid">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE PLATFORM STATISTICS (pulled directly from MySQL — never fake numbers) -->
+<section class="cd-stats-wrap">
+  <div class="container">
+    <div class="cd-stats-card">
+      <div class="row g-4">
+        <div class="col-6 col-lg-3">
+          <div class="cd-stat-item">
+            <div class="cd-stat-icon"><i class="bi bi-file-earmark-check"></i></div>
+            <div>
+              <div class="cd-stat-value">{{ stats.approved_notes if stats.connected else '—' }}</div>
+              <div class="cd-stat-label">Verified Documents</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="cd-stat-item">
+            <div class="cd-stat-icon is-cyan"><i class="bi bi-people"></i></div>
+            <div>
+              <div class="cd-stat-value">{{ stats.active_users if stats.connected else '—' }}</div>
+              <div class="cd-stat-label">Registered Users</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="cd-stat-item">
+            <div class="cd-stat-icon"><i class="bi bi-building"></i></div>
+            <div>
+              <div class="cd-stat-value">{{ stats.departments if stats.connected else '—' }}</div>
+              <div class="cd-stat-label">Active Departments</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="cd-stat-item">
+            <div class="cd-stat-icon is-cyan"><i class="bi bi-cloud-arrow-down"></i></div>
+            <div>
+              <div class="cd-stat-value">{{ stats.downloads if stats.connected else '—' }}</div>
+              <div class="cd-stat-label">Total Downloads</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cd-live-note">
+        <span>
+          {% if stats.connected %}
+            <i class="bi bi-database-check text-success me-1"></i>
+            Live counts queried directly from MySQL ({{ stats.database }}).
+          {% else %}
+            <i class="bi bi-database-exclamation text-warning me-1"></i>
+            Live counts awaiting MySQL connection — no placeholder numbers are shown.
+          {% endif %}
+        </span>
+        <span class="text-muted small">Live counts from MySQL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE HIGHLIGHTS (Asymmetric Bento Grid — not repetitive cards) -->
+<section id="features" class="cd-section">
+  <div class="container">
+    <div class="row align-items-end mb-4">
+      <div class="col-lg-8">
+        <span class="cd-section-kicker">Core Differentiators</span>
+        <h2 class="cd-section-title">Built Beyond Basic File Uploads</h2>
+        <p class="cd-section-lead mb-0">
+          Every feature in CampusDock solves a real academic problem—finding topics buried inside PDFs,
+          preventing duplicate files, preserving revision history, and verifying faculty material.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+        <span class="cd-verified-badge">
+          <i class="bi bi-patch-check-fill"></i> Verification-First Library
+        </span>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Featured Wide Dark Card: Intelligent Document Search -->
+      <div class="col-lg-7 cd-reveal">
+        <div class="cd-card cd-card-dark h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="cd-icon-badge is-dark"><i class="bi bi-search"></i></div>
+            <h3 class="h5 fw-bold mb-2">Intelligent Inside-PDF Search</h3>
+            <p class="mb-4">
+              Search by concepts inside uploaded PDFs—not just filenames. PyMuPDF extracts searchable
+              text on upload and indexes it in MySQL so students find the exact unit they need.
+            </p>
+          </div>
+          <div class="cd-mini-preview">
+            <div class="d-flex justify-content-between align-items-center mb-2 small" style="color: #94A3B8;">
+              <span><i class="bi bi-search text-info me-1"></i> Query: "Minimum Edit Distance"</span>
+              <span class="badge rounded-pill" style="background: rgba(16,185,129,0.2); color: #6EE7B7;">PDF Match</span>
+            </div>
+            <div class="fw-semibold text-white mb-1">Unit2_Notes.pdf &middot; NLP &middot; v2.0</div>
+            <div class="small" style="color: #CBD5E1;">
+              "...dynamic programming computes the <mark>Minimum Edit Distance</mark> between two strings..."
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHA-256 Duplicate Prevention -->
+      <div class="col-lg-5 cd-reveal">
+        <div class="cd-card h-100">
+          <div class="cd-icon-badge is-cyan"><i class="bi bi-fingerprint"></i></div>
+          <h3 class="h5 fw-bold mb-2" style="color: var(--cd-navy);">SHA-256 Duplicate Detection</h3>
+          <p class="text-secondary mb-3">
+            Every file gets a cryptographic SHA-256 fingerprint before storage. Uploading the exact
+            same file twice is blocked automatically to save cloud space.
+          </p>
+          <div class="p-3 rounded-3 small" style="background: var(--cd-warn-bg); border: 1px solid #FDE68A; color: #92400E;">
+            <i class="bi bi-shield-exclamation me-1"></i>
+            "Duplicate Document Detected! This document already exists in CampusDock."
+          </div>
+        </div>
+      </div>
+
+      <!-- Version Control -->
+      <div class="col-md-4 cd-reveal">
+        <div class="cd-card h-100">
+          <div class="cd-icon-badge"><i class="bi bi-clock-history"></i></div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">Document Version Control</h3>
+          <p class="text-secondary small mb-3">
+            Faculty updates never overwrite history. Previous revisions remain preserved with uploader
+            details and timestamps.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-light text-dark border">v1.0</span>
+            <span class="badge bg-light text-dark border">v2.0</span>
+            <span class="badge" style="background: var(--cd-info-bg); color: var(--cd-electric); border: 1px solid #BFDBFE;">v3.0 Latest</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verification Workflow -->
+      <div class="col-md-4 cd-reveal">
+        <div class="cd-card h-100">
+          <div class="cd-icon-badge is-navy"><i class="bi bi-patch-check"></i></div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">Verified Academic Materials</h3>
+          <p class="text-secondary small mb-3">
+            Only admin-reviewed and approved documents become visible to students, ensuring accuracy
+            and syllabus alignment.
+          </p>
+          <span class="cd-verified-badge"><i class="bi bi-check-circle-fill"></i> Admin Approved</span>
+        </div>
+      </div>
+
+      <!-- QR + Smart Preview -->
+      <div class="col-md-4 cd-reveal">
+        <div class="cd-card h-100">
+          <div class="cd-icon-badge is-cyan"><i class="bi bi-qr-code"></i></div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">QR Access &amp; Smart Preview</h3>
+          <p class="text-secondary small mb-3">
+            Approved notes generate a QR code linking straight to the protected viewer with metadata,
+            version, and faculty attribution.
+          </p>
+          <span class="small fw-semibold" style="color: var(--cd-electric);">
+            <i class="bi bi-lock-fill me-1"></i>Auth-Protected Viewer
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW CAMPUSDOCK WORKS -->
+<section id="how-it-works" class="cd-section cd-section-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 620px;">
+      <span class="cd-section-kicker">Workflow</span>
+      <h2 class="cd-section-title">How CampusDock Works</h2>
+      <p class="cd-section-lead mx-auto mb-0">
+        A clear four-stage pipeline from faculty upload to verified student access.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3 cd-reveal">
+        <div class="cd-step-card">
+          <div class="cd-step-num">01</div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">Faculty Uploads</h3>
+          <p class="small text-secondary mb-0">
+            Select department, semester, and subject, attach PDF/PPT/PPTX/DOCX, and add tags or version notes.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 cd-reveal">
+        <div class="cd-step-card">
+          <div class="cd-step-num">02</div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">Hash &amp; Extract</h3>
+          <p class="small text-secondary mb-0">
+            SHA-256 blocks duplicates, PyMuPDF extracts PDF text for search, and files save via the storage adapter.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 cd-reveal">
+        <div class="cd-step-card">
+          <div class="cd-step-num">03</div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">Admin Verifies</h3>
+          <p class="small text-secondary mb-0">
+            Administrators review pending uploads, approve quality notes with a Verified badge, and log every action.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 cd-reveal">
+        <div class="cd-step-card">
+          <div class="cd-step-num">04</div>
+          <h3 class="h6 fw-bold mb-2" style="color: var(--cd-navy);">Students Access</h3>
+          <p class="small text-secondary mb-0">
+            Search inside PDFs, preview securely, download, bookmark, scan QR codes, or report outdated material.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STUDENT & FACULTY BENEFITS -->
+<section class="cd-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6 cd-reveal">
+        <div class="cd-role-panel cd-role-student">
+          <span class="cd-section-kicker">For Students</span>
+          <h3 class="h4 fw-bold mb-2" style="color: var(--cd-navy);">Study Faster with Verified Notes</h3>
+          <p class="text-secondary small mb-0">
+            Skip broken links and outdated forwards. Every resource in your library is department-mapped and verified.
+          </p>
+          <ul class="cd-check-list">
+            <li><i class="bi bi-check-circle-fill"></i><span>Search inside PDF content, titles, and subject tags simultaneously.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Filter cleanly by department, semester, and subject.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Preview documents inline, bookmark favorites, and review download history.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Flag outdated or incorrect notes directly for admin review.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-6 cd-reveal">
+        <div class="cd-role-panel cd-role-faculty">
+          <span class="cd-section-kicker" style="color: var(--cd-cyan-soft);">For Faculty</span>
+          <h3 class="h4 fw-bold mb-2 text-white">Organize, Version &amp; Measure Reach</h3>
+          <p class="small mb-0" style="color: #CBD5E1;">
+            A single organized dock for distributing updated lecture notes and tracking student engagement.
+          </p>
+          <ul class="cd-check-list">
+            <li><i class="bi bi-check-circle-fill"></i><span>Upload PDF, PPT, PPTX, and DOCX materials with rich metadata.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Publish v2.0 / v3.0 revisions while preserving older editions.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Automatic SHA-256 checks eliminate accidental duplicate uploads.</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Track approval status and real download statistics per subject.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGY SECTION -->
+<section class="cd-section cd-section-white border-top">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-5">
+        <span class="cd-section-kicker">Built With Proven Tech</span>
+        <h2 class="cd-section-title">Production-Ready Stack</h2>
+        <p class="cd-section-lead mb-3">
+          Designed for security, clarity, and cloud portability—with metadata in MySQL
+          and binaries stored securely outside the database.
+        </p>
+        <a href="{{ url_for('about') }}#architecture" class="btn btn-cd-outline">
+          Read Architecture Overview <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="d-flex flex-wrap gap-3">
+          <span class="cd-tech-chip"><i class="bi bi-filetype-py"></i> Python 3.12</span>
+          <span class="cd-tech-chip"><i class="bi bi-layers"></i> Flask Blueprints</span>
+          <span class="cd-tech-chip"><i class="bi bi-database"></i> MySQL 8.0+</span>
+          <span class="cd-tech-chip"><i class="bi bi-cloud"></i> Azure Blob Storage</span>
+          <span class="cd-tech-chip"><i class="bi bi-file-earmark-pdf"></i> PyMuPDF</span>
+          <span class="cd-tech-chip"><i class="bi bi-fingerprint"></i> SHA-256 Hashing</span>
+          <span class="cd-tech-chip"><i class="bi bi-bar-chart-line"></i> Chart.js</span>
+          <span class="cd-tech-chip"><i class="bi bi-bootstrap"></i> Bootstrap 5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

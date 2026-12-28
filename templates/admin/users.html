@@ -1,0 +1,264 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Users — {{ app_name }}{% endblock %}
+{% block page_heading %}User Management{% endblock %}
+{% block sidebar_nav %}{% include 'admin/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<!-- Role Filter Tabs -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ url_for('admin.users', q=search_q) if search_q else url_for('admin.users') }}"
+     class="btn btn-sm {{ 'btn-cd-primary' if not role_filter else 'btn-cd-outline' }}">
+    <i class="bi bi-people me-1"></i>All Users
+    <span class="badge {{ 'bg-white text-primary' if not role_filter else 'bg-light text-dark' }} ms-1">{{ role_counts.all }}</span>
+  </a>
+  <a href="{{ url_for('admin.users', role='faculty', q=search_q) if search_q else url_for('admin.users', role='faculty') }}"
+     class="btn btn-sm {{ 'btn-cd-primary' if role_filter == 'faculty' else 'btn-cd-outline' }}">
+    <i class="bi bi-person-badge me-1"></i>Faculty
+    <span class="badge {{ 'bg-white text-primary' if role_filter == 'faculty' else 'bg-light text-dark' }} ms-1">{{ role_counts.faculty }}</span>
+  </a>
+  <a href="{{ url_for('admin.users', role='student', q=search_q) if search_q else url_for('admin.users', role='student') }}"
+     class="btn btn-sm {{ 'btn-cd-primary' if role_filter == 'student' else 'btn-cd-outline' }}">
+    <i class="bi bi-mortarboard me-1"></i>Students
+    <span class="badge {{ 'bg-white text-primary' if role_filter == 'student' else 'bg-light text-dark' }} ms-1">{{ role_counts.student }}</span>
+  </a>
+  <a href="{{ url_for('admin.users', role='admin', q=search_q) if search_q else url_for('admin.users', role='admin') }}"
+     class="btn btn-sm {{ 'btn-cd-primary' if role_filter == 'admin' else 'btn-cd-outline' }}">
+    <i class="bi bi-shield-lock me-1"></i>Admins
+    <span class="badge {{ 'bg-white text-primary' if role_filter == 'admin' else 'bg-light text-dark' }} ms-1">{{ role_counts.admin }}</span>
+  </a>
+</div>
+
+<!-- Create User Form -->
+<div class="cd-card mb-3">
+  <div class="cd-card-header mb-2">
+    <h2 class="cd-card-title"><i class="bi bi-person-plus me-1 text-primary"></i>Create New User Account</h2>
+    <span class="small text-muted d-none d-md-inline">Public sign-up stays restricted to Students</span>
+  </div>
+  <form method="post" action="{{ url_for('admin.create_user') }}" class="row g-2 align-items-end" id="createUserForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-3">
+      <label class="form-label cd-form-label" for="create_full_name">Full Name</label>
+      <input type="text" id="create_full_name" name="full_name" class="form-control cd-input form-control-sm" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label cd-form-label" for="create_email">Email</label>
+      <input type="email" id="create_email" name="email" class="form-control cd-input form-control-sm" required>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label cd-form-label" for="create_role">Role</label>
+      <select id="create_role" name="role" class="form-select cd-select form-select-sm" required>
+        <option value="faculty" selected>Faculty</option>
+        <option value="student">Student</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label cd-form-label" for="create_dept">Department</label>
+      <select id="create_dept" name="department_id" class="form-select cd-select form-select-sm">
+        <option value="">None</option>
+        {% for d in departments %}<option value="{{ d.id }}">{{ d.code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label cd-form-label" for="create_sem" id="create_sem_label">Semester</label>
+      <select id="create_sem" name="semester_id" class="form-select cd-select form-select-sm">
+        <option value="">None</option>
+        {% for s in semesters %}<option value="{{ s.id }}">{{ s.label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label cd-form-label" for="create_emp_no" id="create_id_label">Employee ID</label>
+      <input type="text" id="create_emp_no" name="employee_or_roll_no" class="form-control cd-input form-control-sm" placeholder="e.g., FAC-101">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label cd-form-label" for="create_password">Initial Password</label>
+      <input type="password" id="create_password" name="password" class="form-control cd-input form-control-sm" minlength="8" placeholder="Min 8 characters" required>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-cd-primary btn-sm px-4">Create Account</button>
+    </div>
+  </form>
+</div>
+
+<!-- Users Table -->
+<div class="cd-card">
+  <form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-md-5">
+      <div class="cd-input-group-icon">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" value="{{ search_q }}" class="form-control cd-input form-control-sm" placeholder="Search name, email, or roll/employee ID...">
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <select name="role" class="form-select cd-select form-select-sm">
+        <option value="">All Roles</option>
+        <option value="student" {{ 'selected' if role_filter == 'student' else '' }}>Students</option>
+        <option value="faculty" {{ 'selected' if role_filter == 'faculty' else '' }}>Faculty</option>
+        <option value="admin" {{ 'selected' if role_filter == 'admin' else '' }}>Admins</option>
+      </select>
+    </div>
+    <div class="col-auto d-flex gap-2">
+      <button class="btn btn-cd-outline btn-sm" type="submit">Filter</button>
+      <a href="{{ url_for('admin.users') }}" class="btn btn-link btn-sm text-muted px-1">Reset</a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table cd-table align-middle">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Dept / Sem</th>
+          <th>ID / Roll</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ u.full_name }}</div>
+              <div class="text-muted small">{{ u.email }}</div>
+            </td>
+            <td>
+              {% if u.role == 'admin' %}
+                <span class="cd-role-badge cd-role-admin"><i class="bi bi-shield-lock-fill"></i> Admin</span>
+              {% elif u.role == 'faculty' %}
+                <span class="cd-role-badge cd-role-faculty"><i class="bi bi-person-badge-fill"></i> Faculty</span>
+              {% else %}
+                <span class="cd-role-badge cd-role-student-badge"><i class="bi bi-mortarboard-fill"></i> Student</span>
+              {% endif %}
+            </td>
+            <td class="text-nowrap">{{ u.department_code or '—' }}{% if u.semester_label %} &middot; {{ u.semester_label }}{% endif %}</td>
+            <td>{{ u.employee_or_roll_no or '—' }}</td>
+            <td>
+              {% if u.is_active %}
+                <span class="cd-verified-badge">Active</span>
+              {% else %}
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Deactivated</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <button class="btn btn-sm btn-outline-primary py-1 px-2" type="button"
+                      data-bs-toggle="modal" data-bs-target="#editUser{{ u.id }}">Edit</button>
+              {% if u.id != current_user.id %}
+                <form method="post" action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm {{ 'btn-outline-warning' if u.is_active else 'btn-outline-success' }} py-1 px-2" type="submit">
+                    {{ 'Deactivate' if u.is_active else 'Activate' }}
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              {% if role_filter == 'faculty' %}
+                No Faculty accounts exist yet. Use the form above with Role set to <strong>Faculty</strong>.
+              {% else %}
+                No users match the current filter.
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit User Modals (outside <table> for valid HTML) -->
+{% for u in users %}
+  <div class="modal fade" id="editUser{{ u.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form method="post" action="{{ url_for('admin.edit_user', user_id=u.id) }}" class="modal-content">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-header">
+          <h5 class="modal-title h6 fw-bold">Edit {{ u.email }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body row g-2">
+          <div class="col-12">
+            <label class="form-label cd-form-label">Full Name</label>
+            <input type="text" name="full_name" value="{{ u.full_name }}" class="form-control cd-input form-control-sm" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label cd-form-label">Role</label>
+            <select name="role" class="form-select cd-select form-select-sm">
+              {% for r in ['student', 'faculty', 'admin'] %}
+                <option value="{{ r }}" {{ 'selected' if u.role == r else '' }}>{{ r|capitalize }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label cd-form-label">ID / Roll No</label>
+            <input type="text" name="employee_or_roll_no" value="{{ u.employee_or_roll_no or '' }}" class="form-control cd-input form-control-sm">
+          </div>
+          <div class="col-6">
+            <label class="form-label cd-form-label">Department</label>
+            <select name="department_id" class="form-select cd-select form-select-sm">
+              <option value="">None</option>
+              {% for d in departments %}
+                <option value="{{ d.id }}" {{ 'selected' if u.department_id == d.id else '' }}>{{ d.code }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label cd-form-label">Semester</label>
+            <select name="semester_id" class="form-select cd-select form-select-sm">
+              <option value="">None</option>
+              {% for s in semesters %}
+                <option value="{{ s.id }}" {{ 'selected' if u.semester_id == s.id else '' }}>{{ s.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label cd-form-label">Reset Password <span class="text-muted fw-normal">(leave blank to keep current)</span></label>
+            <input type="password" name="new_password" class="form-control cd-input form-control-sm" minlength="8">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-cd-outline btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cd-primary btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const roleSel = document.getElementById("create_role");
+  const semSel = document.getElementById("create_sem");
+  const semLabel = document.getElementById("create_sem_label");
+  const idLabel = document.getElementById("create_id_label");
+  const idInput = document.getElementById("create_emp_no");
+
+  function syncRoleFields() {
+    const role = roleSel.value;
+    if (role === "student") {
+      semSel.disabled = false;
+      semLabel.textContent = "Semester";
+      idLabel.textContent = "Roll Number";
+      idInput.placeholder = "e.g., 24CSE001";
+    } else if (role === "faculty") {
+      semSel.value = "";
+      semSel.disabled = true;
+      semLabel.innerHTML = 'Semester <span class="text-muted fw-normal">(Students only)</span>';
+      idLabel.textContent = "Employee ID";
+      idInput.placeholder = "e.g., FAC-101";
+    } else {
+      semSel.value = "";
+      semSel.disabled = true;
+      semLabel.innerHTML = 'Semester <span class="text-muted fw-normal">(Students only)</span>';
+      idLabel.textContent = "Admin ID";
+      idInput.placeholder = "Optional";
+    }
+  }
+  roleSel.addEventListener("change", syncRoleFields);
+  syncRoleFields();
+</script>
+{% endblock %}
