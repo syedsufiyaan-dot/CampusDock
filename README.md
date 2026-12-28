@@ -1,6 +1,12 @@
 # 🎓 CampusDock
 ### Smart Cloud-Based Academic Notes Repository
+<p align="center">
+  <a href="http://127.0.0.1:5000">
+    <strong>🚀 OPEN CAMPUSDOCK</strong>
+  </a>
+</p>
 
+---
 <p align="center">
   <strong>Your Campus. Your Knowledge. One Dock.</strong>
 </p>
