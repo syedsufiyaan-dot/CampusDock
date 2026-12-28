@@ -117,10 +117,13 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     return app
 
 
+# Expose a top-level `app` instance for WSGI/serverless hosts (e.g., Vercel, Gunicorn)
+app = create_app()
+
+
 if __name__ == "__main__":
-    flask_app = create_app()
-    flask_app.run(
+    app.run(
         host="127.0.0.1",
         port=5000,
-        debug=flask_app.config["DEBUG"],
+        debug=app.config["DEBUG"],
     )
